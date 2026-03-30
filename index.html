@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор лимиток</title>
+<style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f7f7f7; }
+    h2 { text-align: center; }
+    .form-group { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 5px; }
+    input { width: 100%; padding: 8px; font-size: 16px; }
+    select { width: 100%; padding: 8px; font-size: 16px; }
+    button { padding: 10px 15px; font-size: 16px; background: #2b6cb0; color: white; border: none; cursor: pointer; width: 100%; }
+    button:hover { background: #2c5282; }
+    .result { margin-top: 20px; background: #e2e8f0; padding: 15px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<h2>Калькулятор лимиток</h2>
+
+<div class="form-group">
+    <label>Депозит ($)</label>
+    <input type="number" id="deposit" placeholder="Например 1000">
+</div>
+
+<div class="form-group">
+    <label>Риск</label>
+    <input type="number" id="risk" placeholder="Например 1.5">
+    <select id="risk_type">
+        <option value="percent">%</option>
+        <option value="dollar">$</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label>Плечо (x)</label>
+    <input type="number" id="leverage" placeholder="Например 10">
+</div>
+
+<div class="form-group">
+    <label>Лимитка-1</label>
+    <input type="number" id="limit1" placeholder="Цена лимитки-1">
+</div>
+
+<div class="form-group">
+    <label>Лимитка-2</label>
+    <input type="number" id="limit2" placeholder="Цена лимитки-2">
+</div>
+
+<div class="form-group">
+    <label>Стоп-лосс</label>
+    <input type="number" id="stop" placeholder="Цена стоп-лосса">
+</div>
+
+<button onclick="calculate()">Подсчет</button>
+
+<div class="result" id="result" style="display:none;"></div>
+
+<script>
+function calculate() {
+    const deposit = parseFloat(document.getElementById('deposit').value);
+    const risk = parseFloat(document.getElementById('risk').value);
+    const riskType = document.getElementById('risk_type').value;
+    const leverage = parseFloat(document.getElementById('leverage').value);
+    const limit1 = parseFloat(document.getElementById('limit1').value);
+    const limit2 = parseFloat(document.getElementById('limit2').value);
+    const stop = parseFloat(document.getElementById('stop').value);
+
+    if(isNaN(deposit) || isNaN(risk) || isNaN(leverage) || isNaN(limit1) || isNaN(limit2) || isNaN(stop)) {
+        alert("Заполните все поля корректно!");
+        return;
+    }
+
+    let riskAmount;
+    let riskDisplay;
+    if(riskType === "percent") {
+        riskAmount = deposit * risk / 100;
+        riskDisplay = risk + "%";
+    } else {
+        riskAmount = risk;
+        riskDisplay = "$" + risk;
+    }
+
+    const totalPosition = riskAmount * leverage;
+    const pos1 = totalPosition * 0.7;
+    const pos2 = totalPosition * 0.3;
+
+    const resultDiv = document.getElementById('result');
+    resultDiv.style.display = "block";
+    resultDiv.innerHTML = `
+        💰 Размер позиции с плечом ${leverage}x<br>
+        Риск: ${riskDisplay}<br><br>
+        • Лимитка-1 (70%): $${pos1.toFixed(2)} @ ${limit1}<br>
+        • Лимитка-2 (30%): $${pos2.toFixed(2)} @ ${limit2}<br>
+        Стоп-лосс: ${stop}
+    `;
+}
+</script>
+
+</body>
+</html>
